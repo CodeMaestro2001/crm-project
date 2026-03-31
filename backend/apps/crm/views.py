@@ -13,6 +13,7 @@ from .serializers import (
 )
 from .filters import CompanyFilter, ContactFilter
 from apps.accounts.permissions import IsAdminRole, IsManagerOrAdmin
+from apps.activity.signals import set_current_user
 
 
 class CompanyViewSet(viewsets.ModelViewSet):
@@ -40,9 +41,15 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated()]
 
     def perform_create(self, serializer):
+        set_current_user(self.request.user)
         serializer.save(organization=self.request.user.organization)
 
+    def perform_update(self, serializer):
+        set_current_user(self.request.user)
+        serializer.save()
+
     def destroy(self, request, *args, **kwargs):
+        set_current_user(request.user)
         instance = self.get_object()
         instance.delete()
         return Response(
@@ -81,9 +88,15 @@ class ContactViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated()]
 
     def perform_create(self, serializer):
+        set_current_user(self.request.user)
         serializer.save(organization=self.request.user.organization)
 
+    def perform_update(self, serializer):
+        set_current_user(self.request.user)
+        serializer.save()
+
     def destroy(self, request, *args, **kwargs):
+        set_current_user(request.user)
         instance = self.get_object()
         instance.delete()
         return Response(
